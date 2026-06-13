@@ -94,12 +94,12 @@ docker compose ps
 
 Comprueba en el navegador que responden los servicios principales:
 
-| Servicio   | URL                       | Qué deberías ver                        |
-|------------|---------------------------|-----------------------------------------|
-| Frontend   | http://localhost:8080     | Página "Hello World" con dos botones    |
-| Backend    | http://localhost:3001/metrics | Texto de métricas en formato Prometheus |
-| Grafana    | http://localhost:3000     | Login (usuario `admin`, clave `admin`)  |
-| Prometheus | http://localhost:9090     | Interfaz de Prometheus                   |
+| Servicio   | URL                             | Qué deberías ver                        |
+|------------|---------------------------------|-----------------------------------------|
+| Frontend   | <http://localhost:8080>         | Página "Hello World" con dos botones    |
+| Backend    | <http://localhost:3001/metrics> | Texto de métricas en formato Prometheus |
+| Grafana    | <http://localhost:3000>         | Login (usuario `admin`, clave `admin`)  |
+| Prometheus | <http://localhost:9090>         | Interfaz de Prometheus                  |
 
 > Si algún servicio no responde, revisa la sección **9. Solución de problemas**.
 
@@ -109,7 +109,7 @@ Comprueba en el navegador que responden los servicios principales:
 
 Para tener datos que observar:
 
-1. Abre el **frontend** en http://localhost:8080.
+1. Abre el **frontend** en <http://localhost:8080>.
 2. Pulsa varias veces el botón **"Saludar (API)"**. Cada pulsación genera una petición al backend, una métrica y varias líneas de log.
 3. Deja la pestaña abierta unos minutos: las apps también emiten logs simulados de actividad (pedidos, pagos, advertencias y errores) de forma periódica.
 
@@ -121,7 +121,7 @@ El botón de carga de CPU lo usaremos al probar la alarma.
 
 Las fuentes de datos ya están **aprovisionadas como código**, así que no hay que crearlas a mano.
 
-1. Entra a Grafana (http://localhost:3000) con `admin` / `admin`.
+1. Entra a Grafana <http://localhost:3000> con `admin` / `admin`.
 2. Ve a **Connections → Data sources**.
 3. Confirma que existen **Prometheus** y **Loki**, ambos en estado correcto (puedes usar el botón *Test* / *Save & test*).
 
@@ -138,7 +138,7 @@ Crea un nuevo dashboard: **Dashboards → New → New dashboard → Add visualiz
 1. Selecciona la fuente de datos **Prometheus**.
 2. En el editor de consulta, escribe esta expresión PromQL:
 
-   ```
+   ```bash
    sum(rate(container_cpu_usage_seconds_total{name="lab-backend"}[1m])) * 100
    ```
 
@@ -152,7 +152,7 @@ Crea un nuevo dashboard: **Dashboards → New → New dashboard → Add visualiz
 
 Crea otro panel con fuente **Prometheus** y la consulta:
 
-```
+```bash
 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100)
 ```
 
@@ -164,7 +164,7 @@ Unidad **Percent (0–100)**, título *"CPU del host (%)"*. Este panel represent
 2. Cambia el tipo de visualización a **Logs**.
 3. En el editor, usa el filtro por etiqueta:
 
-   ```
+   ```bash
    {tier="application"} | json
    ```
 
@@ -172,16 +172,17 @@ Unidad **Percent (0–100)**, título *"CPU del host (%)"*. Este panel represent
    - `| json` parsea los campos del log (level, service, msg, etc.) para poder filtrarlos.
 4. Prueba a filtrar por nivel; por ejemplo, solo errores:
 
-   ```
+   ```bash
    {tier="application"} | json | level="ERROR"
    ```
+
 5. Título: *"Logs de aplicación (API + frontend)"*.
 
 ### 8.4 Panel: Logs de infraestructura
 
 Repite con fuente **Loki**, tipo **Logs**, y la consulta:
 
-```
+```bash
 {tier="infrastructure"}
 ```
 
@@ -203,9 +204,11 @@ Usaremos las **alarmas de Grafana** (Grafana Alerting).
 2. **Nombre:** `CPU backend > 50%`.
 3. **Define query and alert condition:**
    - Query **A**, fuente **Prometheus**:
-     ```
+  
+     ```bash
      sum(rate(container_cpu_usage_seconds_total{name="lab-backend"}[1m])) * 100
      ```
+
    - En la sección de condición, Grafana añade por defecto una expresión **Reduce** (función `Last`) y una expresión **Threshold**. En el **Threshold**, configura **IS ABOVE `50`**. Esa es la condición de alerta.
 4. **Evaluation behavior:**
    - Crea (o elige) una carpeta y un *evaluation group* con intervalo de evaluación de `10s`.
@@ -219,7 +222,7 @@ Usaremos las **alarmas de Grafana** (Grafana Alerting).
 
 ## 10. Paso 6 — Probar la alarma
 
-1. En el frontend (http://localhost:8080) pulsa **"Generar carga de CPU (30s)"**.
+1. En el frontend <http://localhost:8080> pulsa **"Generar carga de CPU (30s)"**.
    *(Alternativa por terminal: `curl "http://localhost:3001/load?seconds=60"`.)*
 2. Observa el **panel de CPU del backend**: debe subir y superar el 50%.
 3. Ve a **Alerting → Alert rules** y observa cómo la regla pasa de `Normal` → `Pending` → `Firing`.
@@ -238,7 +241,7 @@ Configura un **contact point** de tipo **Webhook** apuntando a `http://backend:3
 ## 12. Entregables y criterios de evaluación
 
 | Criterio | Puntos |
-|---|---|
+| --- | --- |
 | Stack levantado y todos los servicios accesibles | 2 |
 | Dashboard con panel de CPU por contenedor (con umbral en 50%) | 5 |
 | Dashboard con panel de CPU del host | 3 |
@@ -265,8 +268,8 @@ Entrega: capturas de pantalla del dashboard y de la alarma en *Firing*, más una
 ## 14. Solución de problemas
 
 - **Un servicio no levanta:** mira sus logs con `docker compose logs <servicio>` (por ejemplo `docker compose logs grafana`).
-- **No aparecen métricas en Prometheus:** entra a http://localhost:9090/targets y verifica que todos los *targets* estén `UP`.
-- **No aparecen logs en Loki:** revisa el estado de Alloy en http://localhost:12345 y que el contenedor tenga acceso al socket de Docker.
+- **No aparecen métricas en Prometheus:** entra a <http://localhost:9090/targets> y verifica que todos los *targets* estén `UP`.
+- **No aparecen logs en Loki:** revisa el estado de Alloy en <http://localhost:12345> y que el contenedor tenga acceso al socket de Docker.
 - **La alarma no se dispara:** confirma que la consulta usa `name="lab-backend"` (el nombre exacto del contenedor) y que realmente generaste carga.
 - **Empezar de cero:** `docker compose down -v` borra datos, dashboards y alarmas creados.
 
